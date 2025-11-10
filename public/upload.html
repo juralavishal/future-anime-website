@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Photo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container fade-in">
+    <h2>Upload Your Photo 🤳</h2>
+    <input type="file" id="photo" accept="image/*" />
+    <button onclick="uploadPhoto()">Upload & Make Funny 😆</button>
+
+    <div id="loading" class="hidden">
+      <div class="spinner"></div>
+      <p>AI is creating your funny photo... please wait 😂</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    async function uploadPhoto() {
+      const email = localStorage.getItem("userEmail");
+      const fileInput = document.getElementById("photo");
+      const loadingDiv = document.getElementById("loading");
+
+      if (!fileInput.files.length) {
+        alert("Please select a photo!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("photo", fileInput.files[0]);
+
+      try {
+        loadingDiv.classList.remove("hidden");
+
+        const res = await fetch("/upload-image", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await res.json();
+        loadingDiv.classList.add("hidden");
+
+        if (data.ok) {
+          alert("🎉 Funny image sent to your email!");
+        } else {
+          alert("❌ Failed to generate funny image.");
+        }
+      } catch (err) {
+        loadingDiv.classList.add("hidden");
+        alert("Error uploading photo. Try again!");
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
